@@ -1,7 +1,7 @@
 # Student Social Media and Mental Health Impact Prediction
-**URL**: https://mental-health-score-predict-1.onrender.com
+**Deployed API**: https://mental-health-risk-prediction-an5w.onrender.com
 
-A regression project that uses student demographics, social media habits, study routines, sleep, physical activity, and self-reported stress to estimate a `Mental_Health_Score`. The repository includes a Jupyter notebook, CSV dataset, saved scikit-learn pipeline, FastAPI prediction service, and a standalone HTML form.
+A regression project that uses student demographics, social media habits, study routines, sleep, physical activity, and self-reported stress to estimate a `Mental_Health_Score`. The repository includes a Jupyter notebook, CSV dataset, saved scikit-learn pipeline, FastAPI prediction service, and a separate HTML/CSS/JavaScript frontend.
 
 > **Disclaimer:** This project is for educational and research use. Its output is not a clinical assessment or diagnosis and must not be used as a substitute for professional care.
 
@@ -42,7 +42,7 @@ The project explores whether the dataset's social media usage and lifestyle feat
 - Build a reusable preprocessing-and-regression pipeline for raw feature input.
 - Compare Linear Regression and Random Forest models, then evaluate a randomized hyperparameter search for the Random Forest.
 - Save a model pipeline and expose predictions through a validated FastAPI endpoint.
-- Provide a browser-based HTML form that submits inputs to the local API.
+- Provide a browser-based form that submits inputs to the deployed API configured in the frontend JavaScript.
 
 ## Dataset Information
 
@@ -129,7 +129,7 @@ These are notebook outputs for one random train-test split, not a guarantee of p
 
 The status is mapped from the raw prediction: `Strong` for scores ≥ 7, `Moderate` for scores ≥ 4 and < 7, and `Weak` for scores < 4.
 
-**Configuration note:** `main.py` currently loads the model from a machine-specific absolute Windows path. For another machine or a cloud service, that path must point to the deployed model file (preferably a path relative to the application). The current repository does not include a Render configuration. The backend also applies country grouping differently from the notebook's `group_countries` function: the API maps listed top countries to `Other` and leaves other country strings unchanged. Because `Grouped_country` is a model input, align this logic with training before relying on deployed predictions.
+**Configuration note:** `main.py` loads the model from `Mental_Health_Model.pkl` relative to the Python file, so the artifact must be present beside `main.py` in the deployment. The API applies country grouping differently from the notebook's `group_countries` function: the API maps listed top countries to `Other` and leaves other country strings unchanged. Because `Grouped_country` is a model input, align this logic with training before relying on predictions.
 
 ## API Request and Response Examples
 
@@ -169,7 +169,7 @@ The `GET /` route returns:
 
 ## Frontend Integration
 
-The repository includes `gemini-code-1796923874050.html`, a standalone HTML/CSS/JavaScript form. It gathers the same 12 input fields, posts JSON to `http://127.0.0.1:8000/predict`, and displays the returned score and status. This URL is fixed to localhost in the file, so a deployed frontend would need the API URL changed to its backend host. The API currently enables CORS for all origins, methods, and headers.
+The frontend is split across `index.html`, `style.css`, and `script.js`. The form collects the 12 API inputs, sends a JSON `POST` request to the `API_BASE_URL` constant in `script.js` (`https://mental-health-risk-prediction-an5w.onrender.com/predict`), then displays the returned score and status. The backend currently enables CORS for all origins, methods, and headers.
 
 ## Project Architecture
 
@@ -210,10 +210,10 @@ The backend imports FastAPI, Uvicorn, Pydantic, Joblib, pandas, and scikit-learn
 
 ```bash
 python -m pip install --upgrade pip
-python -m pip install fastapi uvicorn pydantic joblib pandas scikit-learn
+pip install -r requirements.txt
 ```
 
-`requirements.txt` is also provided, but currently spells the Pydantic package as `pydentic`; the backend imports `pydantic`. Correct that dependency spelling in the requirements file if you choose to install with `pip install -r requirements.txt`.
+`requirements.txt` lists the backend dependencies, including Pydantic and a pinned scikit-learn version. Install them with `pip install -r requirements.txt`.
 
 ### 4. Run the notebook (optional)
 
@@ -228,36 +228,38 @@ The notebook currently reads the CSV from a machine-specific absolute Windows pa
 
 ### 5. Start the FastAPI service
 
-After ensuring the model load path in `main.py` points to `Mental_Health_Model.pkl` in your checkout:
+With `Mental_Health_Model.pkl` present beside `main.py`:
 
 ```bash
 uvicorn main:app --reload
 ```
 
-The API is then available at `http://127.0.0.1:8000`; FastAPI's interactive documentation is at `http://127.0.0.1:8000/docs`. Open the HTML file in a browser to use the form with the default local API URL.
+The API is then available at `http://127.0.0.1:8000`; FastAPI's interactive documentation is at `http://127.0.0.1:8000/docs`. Open `index.html` in a browser. The checked-in `script.js` points to the deployed API; change `API_BASE_URL` to `http://127.0.0.1:8000` to use a local backend.
 
 ## Deployment
 
-The repository contains no `render.yaml`, `Procfile`, or other Render-specific configuration, so a Render deployment is not configured here. The API code can serve as a starting point for deployment after making the model path portable, correcting country grouping, and configuring the service's build and start commands.
+The frontend is configured to call a Render-hosted API at `https://mental-health-risk-prediction-an5w.onrender.com`. No `render.yaml` or `Procfile` is present in the repository, so the Render service configuration is managed outside the checked-in project files. The backend loads the model relative to `main.py`; include `Mental_Health_Model.pkl` with the deployed application. Country grouping should be aligned with training before relying on predictions.
 
-For a Python web service, typical commands would be:
+For a Render web service, use these commands:
 
-- **Build:** `pip install -r requirements.txt` (after correcting the `pydentic` typo)
+- **Build:** `pip install -r requirements.txt`
 - **Start:** `uvicorn main:app --host 0.0.0.0 --port $PORT`
 
-These are suggested commands, not configuration already present in this repository. A cloud service must also include the model artifact and provide a correct path to it; the current browser form uses localhost and would need its API URL changed after deployment.
+These are the suggested service commands; they are not stored in a Render configuration file in this repository. The deployed frontend already calls the Render API URL shown above.
 
 ## Project Folder Structure
 
 ```text
 .
-├── main.py
-├── ML_project-1.ipynb
-├── Student Social Media And Mental Health Impact.csv
-├── Mental_Health_Model.pkl
-├── gemini-code-1796923874050.html
-├── requirements.txt
-└── README.md
+|-- main.py
+|-- ML_project-1.ipynb
+|-- Student Social Media And Mental Health Impact.csv
+|-- Mental_Health_Model.pkl
+|-- index.html
+|-- style.css
+|-- script.js
+|-- requirements.txt
+`-- README.md
 ```
 
 ## Future Improvements
@@ -267,7 +269,7 @@ The following are suggestions and are not implemented features:
 - Add repeatable validation, additional model families, and broader cross-validation before selecting a production model.
 - Improve data documentation, provenance, representativeness checks, and monitoring for changes in the input population.
 - Add explainability tools such as feature importance or local explanations, with careful interpretation.
-- Make API and frontend URLs configurable, package the saved model with a portable relative path, and add a deployment configuration.
+- Make API URL configuration environment-aware and add checked-in deployment configuration if desired.
 - Align country grouping between training and serving, and validate that unseen categories follow the intended policy.
 - Improve the frontend with clearer input guidance, accessibility checks, and deployment-aware error handling.
 
@@ -281,5 +283,3 @@ This tool is intended for educational and research purposes only. It is not a me
 
 **Alok Kumar**
 GitHub: [Alokkumar345](https://github.com/Alokkumar345)
-#   m e n t a l - h e a l t h - r i s k - p r e d i c t i o n  
- 
