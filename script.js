@@ -2,6 +2,8 @@ const form = document.getElementById('predictionForm');
 const resultBox = document.getElementById('resultBox');
 const submitBtn = document.getElementById('submitBtn');
 
+const API_BASE_URL = 'https://mental-health-risk-prediction-an5w.onrender.com';
+
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
 
@@ -26,7 +28,7 @@ form.addEventListener('submit', async (e) => {
   };
 
   try {
-    const response = await fetch('http://127.0.0.1:8000/predict', {
+    const response = await fetch(`${API_BASE_URL}/predict`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
@@ -51,7 +53,7 @@ form.addEventListener('submit', async (e) => {
     resultBox.innerHTML = `
       <strong>Error connecting to API:</strong><br/>
       ${error.message}<br/>
-      <small>Make sure Uvicorn is running on http://127.0.0.1:8000</small>
+      <small>Render service wake-up ya network check karein (${API_BASE_URL})</small>
     `;
   } finally {
     submitBtn.disabled = false;
