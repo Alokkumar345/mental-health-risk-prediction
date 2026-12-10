@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Mental Health Score Predictor</title>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --bg: #f3f4f6;
+      --card-bg: #ffffff;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --border: #d1d5db;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      background: var(--card-bg);
+      width: 100%;
+      max-width: 780px;
+      padding: 2rem 2.5rem;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 1.75rem;
+    }
+
+    .header h1 {
+      font-size: 1.65rem;
+      color: var(--primary);
+      margin-bottom: 0.35rem;
+    }
+
+    .header p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 600px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .container {
+        padding: 1.5rem;
+      }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+      color: #374151;
+    }
+
+    input, select {
+      padding: 0.65rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background-color: #fff;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+    }
+
+    .btn-submit {
+      margin-top: 1.75rem;
+      width: 100%;
+      padding: 0.85rem;
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .btn-submit:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-submit:disabled {
+      background-color: #9ca3af;
+      cursor: not-allowed;
+    }
+
+    .result-box {
+      margin-top: 1.5rem;
+      padding: 1.25rem;
+      border-radius: 8px;
+      text-align: center;
+      display: none;
+    }
+
+    .result-box.strong {
+      display: block;
+      background-color: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+
+    .result-box.moderate {
+      display: block;
+      background-color: #fffbeb;
+      color: #92400e;
+      border: 1px solid #fde68a;
+    }
+
+    .result-box.weak {
+      display: block;
+      background-color: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+
+    .score-value {
+      font-size: 2rem;
+      font-weight: 700;
+      margin: 0.25rem 0;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: rgba(255, 255, 255, 0.75);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="header">
+      <h1>Mental Health Score Predictor</h1>
+      <p>Alok AI Engineering • Student Lifestyle & Usage Analysis</p>
+    </div>
+
+    <form id="predictionForm">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="Age">Age (10 - 100)</label>
+          <input type="number" id="Age" name="Age" min="10" max="100" required placeholder="e.g., 21" />
+        </div>
+
+        <div class="form-group">
+          <label for="Gender">Gender</label>
+          <select id="Gender" name="Gender" required>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="Country">Country</label>
+          <input type="text" id="Country" name="Country" required placeholder="e.g., India, USA, UK" />
+        </div>
+
+        <div class="form-group">
+          <label for="Academic_Level">Academic Level</label>
+          <select id="Academic_Level" name="Academic_Level" required>
+            <option value="Undergraduate">Undergraduate</option>
+            <option value="Graduate">Graduate</option>
+            <option value="High School">High School</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="Most_Used_Platform">Most Used Platform</label>
+          <select id="Most_Used_Platform" name="Most_Used_Platform" required>
+            <option value="Instagram">Instagram</option>
+            <option value="YouTube">YouTube</option>
+            <option value="WhatsApp">WhatsApp</option>
+            <option value="TikTok">TikTok</option>
+            <option value="Facebook">Facebook</option>
+            <option value="Twitter">Twitter</option>
+            <option value="LinkedIn">LinkedIn</option>
+            <option value="Snapchat">Snapchat</option>
+            <option value="LINE">LINE</option>
+            <option value="KakaoTalk">KakaoTalk</option>
+            <option value="VKontakte">VKontakte</option>
+            <option value="WeChat">WeChat</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="Purpose_Of_Use">Purpose Of Use</label>
+          <select id="Purpose_Of_Use" name="Purpose_Of_Use" required>
+            <option value="Entertainment">Entertainment</option>
+            <option value="Education">Education</option>
+            <option value="Networking">Networking</option>
+            <option value="News">News</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="Avg_Daily_Usage_Hours">Avg Daily Social Usage (Hours)</label>
+          <input type="number" step="0.1" id="Avg_Daily_Usage_Hours" name="Avg_Daily_Usage_Hours" min="0" max="24" required placeholder="e.g., 4.5" />
+        </div>
+
+        <div class="form-group">
+          <label for="Daily_Unlocks">Daily Phone Unlocks</label>
+          <input type="number" id="Daily_Unlocks" name="Daily_Unlocks" min="0" required placeholder="e.g., 65" />
+        </div>
+
+        <div class="form-group">
+          <label for="Study_Hours">Daily Study Hours</label>
+          <input type="number" step="0.1" id="Study_Hours" name="Study_Hours" min="0" max="24" required placeholder="e.g., 3.0" />
+        </div>
+
+        <div class="form-group">
+          <label for="Physical_Activity_Hours">Physical Activity (Hours/Day)</label>
+          <input type="number" step="0.1" id="Physical_Activity_Hours" name="Physical_Activity_Hours" min="0" max="24" required placeholder="e.g., 1.0" />
+        </div>
+
+        <div class="form-group">
+          <label for="Sleep_Hours_Per_Night">Sleep Hours Per Night</label>
+          <input type="number" step="0.1" id="Sleep_Hours_Per_Night" name="Sleep_Hours_Per_Night" min="0" max="24" required placeholder="e.g., 7.5" />
+        </div>
+
+        <div class="form-group">
+          <label for="Stress_Level">Stress Level</label>
+          <select id="Stress_Level" name="Stress_Level" required>
+            <option value="Low">Low</option>
+            <option value="Medium">Medium</option>
+            <option value="High">High</option>
+            <option value="Very High">Very High</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-submit" id="submitBtn">Predict Mental Health Score</button>
+    </form>
+
+    <div id="resultBox" class="result-box"></div>
+  </div>
+
+  <script>
+    const form = document.getElementById('predictionForm');
+    const resultBox = document.getElementById('resultBox');
+    const submitBtn = document.getElementById('submitBtn');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Predicting...';
+      resultBox.className = 'result-box';
+      resultBox.innerHTML = '';
+
+      const payload = {
+        Age: parseInt(document.getElementById('Age').value, 10),
+        Gender: document.getElementById('Gender').value,
+        Country: document.getElementById('Country').value.trim(),
+        Academic_Level: document.getElementById('Academic_Level').value,
+        Most_Used_Platform: document.getElementById('Most_Used_Platform').value,
+        Purpose_Of_Use: document.getElementById('Purpose_Of_Use').value,
+        Avg_Daily_Usage_Hours: parseFloat(document.getElementById('Avg_Daily_Usage_Hours').value),
+        Daily_Unlocks: parseInt(document.getElementById('Daily_Unlocks').value, 10),
+        Study_Hours: parseFloat(document.getElementById('Study_Hours').value),
+        Physical_Activity_Hours: parseFloat(document.getElementById('Physical_Activity_Hours').value),
+        Sleep_Hours_Per_Night: parseFloat(document.getElementById('Sleep_Hours_Per_Night').value),
+        Stress_Level: document.getElementById('Stress_Level').value
+      };
+
+      try {
+        const response = await fetch('http://127.0.0.1:8000/predict', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          const errorDetail = data.detail ? JSON.stringify(data.detail) : 'Prediction failed.';
+          throw new Error(errorDetail);
+        }
+
+        const statusLower = (data.status || 'moderate').toLowerCase();
+        resultBox.className = `result-box ${statusLower}`;
+        resultBox.innerHTML = `
+          <div>Predicted Mental Health Score</div>
+          <div class="score-value">${data.predicted_mental_health_score}</div>
+          <span class="status-badge">${data.status}</span>
+        `;
+      } catch (error) {
+        resultBox.className = 'result-box weak';
+        resultBox.innerHTML = `
+          <strong>Error connecting to API:</strong><br/>
+          ${error.message}<br/>
+          <small>Make sure Uvicorn is running on http://127.0.0.1:8000</small>
+        `;
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Predict Mental Health Score';
+      }
+    });
+  </script>
+</body>
+</html>
