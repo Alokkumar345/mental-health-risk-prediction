@@ -5,7 +5,14 @@ import pandas as pd
 from typing import Literal
 from fastapi.middleware.cors import CORSMiddleware   # for UI interface
 
-model=joblib.load("C:\\Users\\Alok Kumar\\OneDrive\\Desktop\\ML project\\Mental_Health_Model.pkl")
+import os
+import joblib
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+MODEL_PATH = os.path.join(BASE_DIR, "Mental_Health_Model.pkl")
+
+model = joblib.load(MODEL_PATH)
 
 app=FastAPI()
 
