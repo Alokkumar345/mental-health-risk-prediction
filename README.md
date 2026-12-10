@@ -1,4 +1,5 @@
 # Student Social Media and Mental Health Impact Prediction
+**URL**: https://mental-health-score-predict-1.onrender.com
 
 A regression project that uses student demographics, social media habits, study routines, sleep, physical activity, and self-reported stress to estimate a `Mental_Health_Score`. The repository includes a Jupyter notebook, CSV dataset, saved scikit-learn pipeline, FastAPI prediction service, and a standalone HTML form.
 
